@@ -143,6 +143,10 @@ Changes are grouped by software version. Entries under Unreleased describe work 
 
 ### Added
 
+- [WorkBuddy Bench Code](examples/workbuddy_bench/README.md) runs 74 reviewed software-engineering tasks in
+  Harbor with Tencent's deterministic verifier. The example includes pinned preparation, repository-grouped splits,
+  Codex and Claude Code baselines, and a three-task smoke check without a model.
+
 - RAX ([arXiv:2610.22496](https://arxiv.org/abs/2610.22496), `docs/methods/rax.md`): the `rax` template (RAX's skill
   library: `INDEX.md` and `skills/<slug>/` with `SKILL.md`, `code/` and `evidence/`, checked by RAX's own
   `validate_tree`), the `rax` Evolver (RAX's merge of each session's library merges into the adapter, no model), and

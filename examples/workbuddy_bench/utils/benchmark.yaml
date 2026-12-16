@@ -1,0 +1,20 @@
+# Use utils/prepare.py for the Code archive and repository-grouped splits.
+dataset:
+  ref: workbuddy-code@1.0
+  split: {train: 15, val: 7, test: rest, seed: 42}
+  smoke: [reliability-hard-ack_after_success, repo_understanding-hard-interface_http_flow, bug_fix-medium-matching_absolute_paths]
+  view: prepare.py:public_task
+  patch: patches.py:check_release
+tasks_dir: tasks
+harbor: ~/.cache/hermit/workbuddy-venv/bin/harbor
+agent_timeout_sec: null
+environment:
+  # CompositeVerifier reads the trial's verifier logs on the host when Docker supports mounts.
+  kwargs: {auto_mounting: true}
+verifier:
+  import_path: workbuddy_bench.judge:CompositeVerifier
+reward_key: reward
+pass_reward: null
+docker_cleanup: images_keep
+disk_gate_gb: 25
+disk_gate_wait_s: 21600

@@ -1,0 +1,7 @@
+api_contract-hard-openapi_params
+api_contract-hard-validation_errors
+feature-easy-dictofitems_type_for_configura
+feature-medium-add_support_for_dependencies
+performance-hard-selector_cache
+refactor-medium-config_validation_errors
+repo_understanding-hard-interface_http_flow

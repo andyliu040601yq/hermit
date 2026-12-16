@@ -69,13 +69,15 @@ Claude Haiku 5.5 on a Claude subscription (`*claude*.yaml`), both at medium effo
 | [`swebench_pro_v2/`](swebench_pro_v2/) | 642 tasks of SWE-bench Pro V2 (11 repositories; Go, Python, JS, TS), from the release's own Harbor tasks, graded under its locked protocol (the agent's change re-graded in a fresh container) | resolve rate | no adapter, each task once | nothing trains: Terminal-Bench 2.0's final AHE adapter, frozen, against AHE's seed, as for SWE-bench Verified |
 | [`deepswe/`](deepswe/) | 113 long-horizon engineering tasks of DeepSWE v1.1 (Python, TypeScript, Go, JavaScript, Rust), 90 min each; the agent's commits graded in a verifier container of their own | pass@1 | no adapter, each task once | nothing trains (held-out evaluation data): Terminal-Bench 2.0's final AHE adapter, frozen, against AHE's seed, as for SWE-bench Verified |
 | [`labbench/`](labbench/) | 181 FigQA figure questions | accuracy | no adapter, the 127 test questions | [`skillopt`](labbench/skillopt/), as for AlgoTune |
+| [`workbuddy_bench/`](workbuddy_bench/) | 74 reviewed Code tasks from WorkBuddy Bench v1.0 | mean CompositeVerifier reward | Codex or Claude Code without an adapter on 52 held-out tasks | none yet |
 | [`officeqa_harbor/`](officeqa_harbor/) | 246 questions about U.S. Treasury Bulletins, in the OfficeQA paper's evaluation | the OfficeQA scorer at a 0.0% relative error | Codex with no adapter (50 train, 24 validation, 172 test): the 2026-11-25 run scored 58.1% on all 172 test questions and 43.0% on its 93 OfficeQA Pro questions, before the verifier update for interrupted turns | none yet |
 
 **What a machine needs.**
 
 - Linux with Docker, which runs every task's environment, and bubblewrap, for the acting agent's and the learners'
   sandboxes ([Installation](../docs/get-started/installation.md)).
-- Harbor 0.25.0 in a venv of its own, where the configs look for it:
+- Harbor 0.25.0 in a venv of its own. [WorkBuddy Code](workbuddy_bench/README.md#prepare) adds its verifier in a
+  dedicated venv. For the other benchmarks use the following commands.
 
   ```bash
   uv venv --python 3.13 ~/.cache/hermit/harbor-venv
@@ -88,8 +90,8 @@ Claude Haiku 5.5 on a Claude subscription (`*claude*.yaml`), both at medium effo
   environment (or a config mounts one of this machine's and names it as `agent.<cli>.bin`); a method run also needs it
   on this machine, where its learners run. The sign-in reaches the CLI in each task's environment (Codex's sign-in
   file, taken back and removed before the verifier; Claude Code's token by name, then on a descriptor), where the
-  session's commands run and, in these task sets but OfficeQA's, SWE-bench Pro V2's and DeepSWE's (whose agents reach
-  only the model's hosts, an allowlist Harbor's Docker egress control enforces:
+  session's commands run and, in these task sets but OfficeQA's, WorkBuddy Code's, SWE-bench Pro V2's and DeepSWE's
+  (whose agents reach only the model's hosts, an allowlist Harbor's Docker egress control enforces:
   [DeepSWE](deepswe/README.md#known-limits) says what it needs), reach the public network: a command that read it
   could send it out. In SWE-bench Pro V2's and DeepSWE's, once the session ends Harbor gives its container the public
   network back while the agent's change is collected, so a process the session left running could still send it out;
@@ -111,7 +113,8 @@ Claude Haiku 5.5 on a Claude subscription (`*claude*.yaml`), both at medium effo
   (`tmp_gate_gb`). Each gate holds a task up to six hours (`disk_gate_wait_s`), one after the other (so up to twelve),
   then the task's run fails as not the agent's result.
 
-**Run a benchmark** from the repository root:
+**Run a benchmark** from the repository root. [WorkBuddy Code](workbuddy_bench/README.md#prepare) has a separate
+prepare command for its archive and repository-grouped splits.
 
 ```bash
 python -m hermit.harbor.dataset prepare examples/<folder>/utils/benchmark.yaml   # once: download, check the lock

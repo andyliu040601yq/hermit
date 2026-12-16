@@ -1,0 +1,23 @@
+data:
+  tasks: ../utils/tasks.jsonl
+  train: ../utils/splits/train.txt
+  val: ../utils/splits/val.txt
+  test: ../utils/splits/smoke.txt
+agent:
+  name: ../utils/smoke.py:run
+  concurrency: 1
+environment:
+  harbor:
+    benchmark: ../utils/benchmark.yaml
+    jobs_dir: ~/.cache/hermit/harbor/jobs/workbuddy-code-smoke
+    infra_retries: 0
+    disk_gate_wait_s: 30
+judge: {path: hermit.task.verify, name: environment}
+template: prompt-only@1.0
+task_info: ../utils/task-info
+evolver: {name: eval-only}
+trainer:
+  run_name: code-smoke
+  output_dir: runs
+eval:
+  repeats: 1
