@@ -143,6 +143,9 @@ Changes are grouped by software version. Entries under Unreleased describe work 
 
 ### Added
 
+- [Harvey LAB](examples/harvey_lab/) adds a Codex baseline on a stratified sample of 250 legal tasks from
+  v1.4.0. A separate Harbor verifier grades deliverables with Harvey's dual-judge all-pass protocol.
+
 - RAX ([arXiv:2610.22496](https://arxiv.org/abs/2610.22496), `docs/methods/rax.md`): the `rax` template (RAX's skill
   library: `INDEX.md` and `skills/<slug>/` with `SKILL.md`, `code/` and `evidence/`, checked by RAX's own
   `validate_tree`), the `rax` Evolver (RAX's merge of each session's library merges into the adapter, no model), and

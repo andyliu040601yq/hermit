@@ -1,0 +1,8 @@
+tasks_dir: tasks
+environment: {delete: true}
+docker_cleanup: images_keep
+disk_gate_gb: 25
+disk_gate_wait_s: 21600
+verifier_timeout: infra
+infra_retries: 0  # avoid repeating a paid session and dozens of judge calls on verifier failure
+pass_reward: 1.0

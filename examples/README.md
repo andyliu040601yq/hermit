@@ -54,7 +54,8 @@ path with Codex on GLM 5.3 Flash (both passed); the configs as written (their lo
 with Hermit's earlier Harbor runner only, but for those added later: of Terminal-Bench 2.1's, only the Codex AHE
 smoke has run, on this path; SWE-bench Pro V2's Codex config ran on its smoke rows on this path (both resolved,
 with no adapter and with AHE's seed; its Claude Code config has not been run); DeepSWE's Codex config ran its two
-smoke rows on this path, and its Claude Code config has not run. The paired CLI configs use
+smoke rows on this path, and its Claude Code config has not run. Harvey LAB has a Codex baseline and
+[synthetic verification trials](harvey_lab/README.md#verification-record). The paired CLI configs use
 Codex with GPT-5.6-Luna on a ChatGPT login (`*codex*.yaml`) and Claude Code with
 Claude Haiku 5.5 on a Claude subscription (`*claude*.yaml`), both at medium effort, acting and learning.
 
@@ -69,6 +70,7 @@ Claude Haiku 5.5 on a Claude subscription (`*claude*.yaml`), both at medium effo
 | [`swebench_pro_v2/`](swebench_pro_v2/) | 642 tasks of SWE-bench Pro V2 (11 repositories; Go, Python, JS, TS), from the release's own Harbor tasks, graded under its locked protocol (the agent's change re-graded in a fresh container) | resolve rate | no adapter, each task once | nothing trains: Terminal-Bench 2.0's final AHE adapter, frozen, against AHE's seed, as for SWE-bench Verified |
 | [`deepswe/`](deepswe/) | 113 long-horizon engineering tasks of DeepSWE v1.1 (Python, TypeScript, Go, JavaScript, Rust), 90 min each; the agent's commits graded in a verifier container of their own | pass@1 | no adapter, each task once | nothing trains (held-out evaluation data): Terminal-Bench 2.0's final AHE adapter, frozen, against AHE's seed, as for SWE-bench Verified |
 | [`labbench/`](labbench/) | 181 FigQA figure questions | accuracy | no adapter, the 127 test questions | [`skillopt`](labbench/skillopt/), as for AlgoTune |
+| [`harvey_lab/`](harvey_lab/) | 250 public Harvey LAB v1.4.0 legal matters across 25 groups | mean of the two judges' all-pass scores | Codex with no adapter on 175 test tasks | none yet |
 | [`officeqa_harbor/`](officeqa_harbor/) | 246 questions about U.S. Treasury Bulletins, in the OfficeQA paper's evaluation | the OfficeQA scorer at a 0.0% relative error | Codex with no adapter (50 train, 24 validation, 172 test): the 2026-11-25 run scored 58.1% on all 172 test questions and 43.0% on its 93 OfficeQA Pro questions, before the verifier update for interrupted turns | none yet |
 
 **What a machine needs.**
@@ -88,8 +90,8 @@ Claude Haiku 5.5 on a Claude subscription (`*claude*.yaml`), both at medium effo
   environment (or a config mounts one of this machine's and names it as `agent.<cli>.bin`); a method run also needs it
   on this machine, where its learners run. The sign-in reaches the CLI in each task's environment (Codex's sign-in
   file, taken back and removed before the verifier; Claude Code's token by name, then on a descriptor), where the
-  session's commands run and, in these task sets but OfficeQA's, SWE-bench Pro V2's and DeepSWE's (whose agents reach
-  only the model's hosts, an allowlist Harbor's Docker egress control enforces:
+  session's commands run and, in these task sets but Harvey LAB's, OfficeQA's, SWE-bench Pro V2's and DeepSWE's
+  (whose agents reach only the model's hosts, an allowlist Harbor's Docker egress control enforces:
   [DeepSWE](deepswe/README.md#known-limits) says what it needs), reach the public network: a command that read it
   could send it out. In SWE-bench Pro V2's and DeepSWE's, once the session ends Harbor gives its container the public
   network back while the agent's change is collected, so a process the session left running could still send it out;
@@ -115,7 +117,7 @@ Claude Haiku 5.5 on a Claude subscription (`*claude*.yaml`), both at medium effo
 
 ```bash
 python -m hermit.harbor.dataset prepare examples/<folder>/utils/benchmark.yaml   # once: download, check the lock
-                                                                   # (officeqa_harbor: utils/prepare.py)
+                                                                   # (officeqa_harbor and harvey_lab use utils/prepare.py)
 hermit eval  --config examples/<folder>/baseline/codex.yaml --adapter none      # the baseline
 hermit train --config examples/<folder>/<method>/smoke_codex.yaml               # the method on two tasks
 hermit eval  --config examples/<folder>/<method>/smoke_codex.yaml --adapter final
@@ -139,7 +141,8 @@ eval`'s `errors` and as 0 in its `mean_score`, and `python -m hermit.harbor.repo
 folder>` gives the eval's pass@1 over the runs that are the agent's result, with the infra ones counted apart. Run
 again, `hermit train` resumes after its last finished step and `hermit eval` runs all of its tasks again. A lost
 sign-in ends the run (`LoginFailed`): sign in again and run the command again. A plan's usage limit ends nothing on
-these configs' logins: the sessions wait for the plan's window, then run.
+these configs' logins: the sessions wait for the plan's window, then run. Harvey LAB disables infrastructure
+retries to limit judge costs. Report its `mean_scored` for dual all-pass and `pass_at_1` for strict agreement.
 
 **Hand a run to someone.** Each run below is one machine's and shares nothing with the others, so each can go to a
 different person (a method's seed or empty skill, `--adapter root`, goes with the method's training: like `final`, it is
@@ -180,6 +183,7 @@ table. An AHE run also sends back its best iteration's in-sample pass@1, numbers
 | `labbench` | baseline | `hermit eval --config baseline/<p>.yaml --adapter none` | 127 | 5 min |
 | | the empty skill | `hermit eval --config skillopt/run_<p>.yaml --adapter root`, after SkillOpt's training | 127 | |
 | | SkillOpt | `hermit train --config skillopt/run_<p>.yaml`, then `hermit eval ... --adapter final` | at most 408 (more if resumed mid-step), then 127 | |
+| `harvey_lab` | baseline | `hermit eval --config baseline/codex.yaml --adapter none` after `utils/prepare.py` with [judge credentials](harvey_lab/README.md#run) | 175 | 1 h |
 | `officeqa_harbor` | baseline | `hermit eval --config baseline/<p>.yaml --adapter none`, after `utils/prepare.py` | 172 | 1 h |
 
 `<p>` is `codex` or `claude`, and a config is `examples/<folder>/...`. The trials are counted once each; a task runs

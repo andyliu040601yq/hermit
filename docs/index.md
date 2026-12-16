@@ -98,6 +98,7 @@ recipes/index
 tutorials/reproduce-a-result
 recipes/officeqa
 recipes/officeqa_harbor
+recipes/harvey_lab
 recipes/agentdyn
 recipes/agentdojo
 recipes/servelearnbench
